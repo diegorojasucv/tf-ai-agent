@@ -38,6 +38,21 @@ def test_summarize_y_markdown() -> None:
     assert "| b | y | pregunta | error | NO |" in to_markdown(s, results, {"provider": "p", "model": "m", "fecha": "hoy"})
 
 
+def test_run_case_no_guarda_mensajes_de_error_del_proveedor(monkeypatch: pytest.MonkeyPatch) -> None:
+    class FailingSession:
+        def __init__(self, graph, thread_id: str) -> None:
+            pass
+
+        def send(self, request: str) -> dict:
+            raise RuntimeError("Incorrect API key provided: sensitive-value")
+
+    monkeypatch.setattr("evals.harness.AgentSession", FailingSession)
+    result = run_case(load_dataset()[0], graph=None, github=RecordingGitHub())
+
+    assert result["error"] == "RuntimeError"
+    assert "sensitive-value" not in str(result)
+
+
 @pytest.mark.integration
 def test_dataset_coincide_con_el_proyecto_real() -> None:
     if not default_manifest_path().is_file():

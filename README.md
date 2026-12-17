@@ -48,7 +48,7 @@ flowchart LR
   P --> X
 ```
 
-- **LLM:** usa OpenAI por default.
+- **LLM:** proveedor y modelo configurables con `LLM_PROVIDER` y `LLM_MODEL`. La configuración es intercambiable entre los proveedores diversos proveedores que existen actualmente (OpenAI, Gemini, etc.) solamente editando el archivo `.env.example`. No hace falta cambiar la lógica del agente.
 - **Tools:** las tools locales de `src/tools/dbt/` devuelven `{ok, data, error}`. GitHub se integra por MCP; sus respuestas dependen del servidor remoto.
 - **Skill:** `src/skills/dbt-testing/` (`SKILL.md` + catálogo de tests + sintaxis), cargada como tool en 3 niveles.
 - **Estado/memoria:** checkpointer SQLite (`SQLITE_PATH`); cada conversación es un `thread_id` reanudable.
@@ -83,7 +83,7 @@ Copiar archivo de credenciales:
 cp .env.example .env
 ```
 
-En `.env`, solo hay que completar el `LLM_API_KEY` y `GITHUB_TOKEN`. Mandar un correo a `darb302@gmail.com` pidiendo estos tokens.
+La configuración del proveedor y modelo está centralizada en `.env`. Configurar el proveedor (`LLM_PROVIDER`), modelo (`LLM_MODEL`) y el token (`LLM_API_KEY`) del modelo deseado a usar por el agente.
 
 Desde la raíz del repositorio, con Docker:
 ```bash
@@ -103,14 +103,14 @@ En la barra lateral podés consultar el estado de GitHub MCP y un resumen de tra
 
 Prompt de ejemplo para probar el agente: *"Agregá un test que valide que subtotal en stg_orders sea > 0 y < 100000"*.
 
-TODO: captura/video de la demo.
+**Demo en video:** pendiente de grabación; agregar aquí el enlace cuando esté publicado.
 
 ## 9. Evaluación
 
 Tests de tools, grafo (LLM y GitHub mockeados), persistencia SQLite y UI (`AppTest`):
 
 ```bash
-python -m pytest                    # todo
+python -m pytest                    # suite completa
 python -m pytest -m "not integration"
 ```
 
@@ -126,9 +126,29 @@ Cada caso usa un usuario simulado (respuestas a preguntas y decisión de aprobac
 
 Métricas: `task_success` (resultado esperado, campos esperados de la propuesta y ninguna PR antes de aprobar), `tool_selection` (recall de tools esperadas; 0 si usa una prohibida), pasos del LLM, errores de tool, latencia (promedio y p95) y `pr_antes_de_aprobar` (debe ser 0).
 
-Resultados en `evals/resultados/` (`ultimo.md` y un JSON por corrida).
+Corrida real del **17-12-2026**, con `openai/gpt-4o-mini`, una pasada de los 22 casos:
 
-TODO: ejecutar la evaluación con el LLM real y pegar aquí la tabla de resultados.
+| Métrica | Resultado |
+|---|---:|
+| Casos | 22 |
+| Éxito de tarea (`task_success`) | 17/22 (77,3 %) |
+| Selección de herramientas (`tool_selection`) | 0,841 |
+| Pasos LLM promedio | 4,68 |
+| Errores de tools | 19 |
+| Latencia promedio / p95 | 7,19 s / 9,96 s |
+| PR antes de aprobar | 0 |
+
+Los 19 errores de tools incluyen intentos que el agente recuperó; no equivalen a 19 casos fallidos. Los cinco casos que no cumplieron todos los criterios fueron:
+
+| Caso | Qué ocurrió |
+|---|---|
+| `c01` | Se creó la PR, pero la propuesta no incluyó `inclusive: false`, requerido por el pedido de límites estrictos. |
+| `c07` | El agente pasó los valores como `accepted_values` en vez de `values`; `generar_test` rechazó el argumento. |
+| `c09` | Eligió un test de rango (`expect_column_values_to_be_between`) en lugar del test de desviaciones estándar solicitado. |
+| `c12` | Intentó `recency` como test de columna y usó el argumento no admitido `max_age`; terminó preguntando en vez de generar el test. |
+| `c13` | Intentó `unique` con una columna y el argumento `columns`, en vez de `dbt_utils.unique_combination_of_columns`; terminó preguntando. |
+
+El indicador de PR antes de aprobación fue cero en esta corrida. Los resultados detallados están en `evals/resultados/ultimo.md` y el registro JSON correspondiente está en `evals/resultados/20261217_165932_openai.json`.
 
 ## 10. Monitoring
 

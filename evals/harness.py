@@ -109,7 +109,7 @@ def run_case(caso: Caso, graph: Any, github: RecordingGitHub, thread_id: str | N
                     error = turn.get("mensaje")
                 break
     except Exception as exc:  # noqa: BLE001 - un caso fallido no detiene la evaluación
-        error = f"{type(exc).__name__}: {str(exc)[:200]}"
+        error = type(exc).__name__
     # `trace` acumula todo el hilo en el estado; el último turno ya lo trae completo.
     used = [t["herramienta"] for t in trace if t["nodo"] in {"tools", "validate", "create_pr"}]
     esp = caso.esperado
