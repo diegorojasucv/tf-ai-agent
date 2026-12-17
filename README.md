@@ -48,7 +48,7 @@ flowchart LR
   P --> X
 ```
 
-- **LLM:** proveedor y modelo configurables con `LLM_PROVIDER` y `LLM_MODEL`. La configuración es intercambiable entre los proveedores soportados actualmente (OpenAI y Gemini) editando `.env.example`; no hace falta cambiar la lógica del agente. El ejemplo propone OpenAI (`gpt-4o-mini`) y, si no se configura el proveedor, el código usa Gemini (`gemini-3.1-flash-lite`).
+- **LLM:** proveedor y modelo configurables con `LLM_PROVIDER` y `LLM_MODEL`. La configuración es intercambiable entre los proveedores diversos proveedores que existen actualmente (OpenAI, Gemini, etc.) solamente editando el archivo `.env.example`. No hace falta cambiar la lógica del agente.
 - **Tools:** las tools locales de `src/tools/dbt/` devuelven `{ok, data, error}`. GitHub se integra por MCP; sus respuestas dependen del servidor remoto.
 - **Skill:** `src/skills/dbt-testing/` (`SKILL.md` + catálogo de tests + sintaxis), cargada como tool en 3 niveles.
 - **Estado/memoria:** checkpointer SQLite (`SQLITE_PATH`); cada conversación es un `thread_id` reanudable.
@@ -83,7 +83,7 @@ Copiar archivo de credenciales:
 cp .env.example .env
 ```
 
-La configuración del proveedor y modelo está centralizada en `.env.example`. Para elegir otro proveedor soportado, cambiá allí `LLM_PROVIDER`, `LLM_MODEL` y la variable de clave correspondiente antes de copiar la configuración a `.env`.
+La configuración del proveedor y modelo está centralizada en `.env`. Configurar el proveedor (`LLM_PROVIDER`), modelo (`LLM_MODEL`) y el token (`LLM_API_KEY`) del modelo deseado a usar por el agente.
 
 Desde la raíz del repositorio, con Docker:
 ```bash
