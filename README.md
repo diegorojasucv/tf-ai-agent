@@ -103,7 +103,8 @@ En la barra lateral podés consultar el estado de GitHub MCP y un resumen de tra
 
 Prompt de ejemplo para probar el agente: *"Agregá un test que valide que subtotal en stg_orders sea > 0 y < 100000"*.
 
-**Demo en video:** pendiente de grabación; agregar aquí el enlace cuando esté publicado.
+**Demo en video:**
+[Ver la demo del funcionamiento del agente](https://www.loom.com/share/f2514d4f2dbc400889a0a97af23ebf70)
 
 ## 9. Evaluación
 
