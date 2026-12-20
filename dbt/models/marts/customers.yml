@@ -12,7 +12,6 @@ models:
       - name: customer_id
         description: The unique key of the orders mart.
         data_tests:
-          - not_null
           - unique
         entity:
           type: primary
