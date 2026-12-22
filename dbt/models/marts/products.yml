@@ -27,3 +27,9 @@ models:
       - name: product_price
         dimension:
           type: categorical
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+              config:
+                severity: "error"
